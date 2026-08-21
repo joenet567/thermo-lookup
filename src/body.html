@@ -1,0 +1,316 @@
+<title>Water &amp; Air at 1 atm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#EDF1F4; --surface:#FFFFFF; --surface-2:#F7F9FB;
+  --ink:#0E1720; --ink-soft:#5C6B79; --ink-faint:#8494A1;
+  --rule:#D2DAE2; --rule-soft:#E3E9EE;
+  --accent:#0B6E8F; --accent-wash:#E2F0F5; --on-accent:#FFFFFF;
+  --warm:#A8571F; --warm-wash:#F7EBE1;
+  --spark:#9FB4C0;
+  --shadow:0 1px 2px rgba(14,23,32,.06), 0 8px 24px -12px rgba(14,23,32,.18);
+  --f-disp:'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-body:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono:'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1218; --surface:#131E26; --surface-2:#0F1A21;
+    --ink:#E6EDF3; --ink-soft:#8A9BA9; --ink-faint:#657987;
+    --rule:#22323E; --rule-soft:#1A2831;
+    --accent:#4FC1E3; --accent-wash:#0E2C38; --on-accent:#08161C;
+    --warm:#D69255; --warm-wash:#2C1F14;
+    --spark:#4A6273;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1218; --surface:#131E26; --surface-2:#0F1A21;
+  --ink:#E6EDF3; --ink-soft:#8A9BA9; --ink-faint:#657987;
+  --rule:#22323E; --rule-soft:#1A2831;
+  --accent:#4FC1E3; --accent-wash:#0E2C38; --on-accent:#08161C;
+  --warm:#D69255; --warm-wash:#2C1F14;
+  --spark:#4A6273;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--f-body); font-size:15px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:0 16px 56px}
+
+/* ---------- masthead ---------- */
+.masthead{padding:22px 0 14px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.masthead h1{
+  font-family:var(--f-disp); font-weight:700; font-size:22px; letter-spacing:-.015em;
+  margin:0; text-wrap:balance;
+}
+.masthead .src{
+  font-family:var(--f-mono); font-size:11px; color:var(--ink-faint);
+  letter-spacing:.04em; text-transform:uppercase; margin:0;
+}
+
+/* ---------- instrument head ---------- */
+.deck{
+  position:sticky; top:0; z-index:20;
+  background:var(--ground);
+  margin:0 -16px; padding:8px 16px 12px;
+  border-bottom:1px solid var(--rule);
+}
+.panel{
+  background:var(--surface); border:1px solid var(--rule); border-radius:5px;
+  box-shadow:var(--shadow); overflow:hidden;
+}
+
+.fluids{display:flex; border-bottom:1px solid var(--rule); background:var(--surface-2)}
+.fluids button{
+  flex:1; appearance:none; border:0; background:transparent; cursor:pointer;
+  padding:10px 6px 9px; font-family:var(--f-disp); font-weight:600; font-size:14px;
+  color:var(--ink-soft); letter-spacing:-.005em; position:relative;
+  border-right:1px solid var(--rule-soft); transition:color .12s, background .12s;
+}
+.fluids button:last-child{border-right:0}
+.fluids button .ph{
+  display:block; font-family:var(--f-mono); font-weight:400; font-size:10px;
+  color:var(--ink-faint); letter-spacing:.06em; text-transform:uppercase; margin-top:2px;
+}
+.fluids button::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:transparent;
+}
+.fluids button[aria-selected="true"]{color:var(--ink); background:var(--surface)}
+.fluids button[aria-selected="true"]::after{background:var(--accent)}
+.fluids button[aria-selected="true"] .ph{color:var(--accent)}
+.fluids button:hover:not([aria-selected="true"]){background:var(--surface)}
+.fluids button:focus-visible{outline:2px solid var(--accent); outline-offset:-3px}
+
+.entry{display:flex; align-items:stretch; flex-wrap:wrap}
+.entry .field{
+  flex:1 1 190px; min-width:0; display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border-right:1px solid var(--rule-soft);
+}
+.entry .cap{
+  font-family:var(--f-mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint); white-space:nowrap;
+}
+#temp{
+  flex:1; min-width:0; width:100%; appearance:none; border:0; background:transparent;
+  font-family:var(--f-mono); font-weight:600; font-size:30px; color:var(--ink);
+  padding:0; letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+}
+#temp:focus{outline:0}
+#temp::-webkit-outer-spin-button,#temp::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.units{display:flex; align-self:center; border:1px solid var(--rule); border-radius:4px; overflow:hidden}
+.units button{
+  appearance:none; border:0; border-right:1px solid var(--rule); background:var(--surface);
+  color:var(--ink-soft); font-family:var(--f-mono); font-size:12px; font-weight:500;
+  padding:5px 9px; cursor:pointer; transition:background .12s, color .12s;
+}
+.units button:last-child{border-right:0}
+.units button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+.units button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+.entry .slot{
+  flex:1 1 260px; display:flex; flex-direction:column; justify-content:center;
+  gap:4px; padding:10px 14px; min-width:0;
+}
+.scale{display:flex; justify-content:space-between; font-family:var(--f-mono); font-size:10px; color:var(--ink-faint)}
+input[type=range]{appearance:none; width:100%; height:22px; background:transparent; margin:0; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px; background:var(--rule); border-radius:2px}
+input[type=range]::-moz-range-track{height:3px; background:var(--rule); border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none; width:20px; height:20px; margin-top:-8.5px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--accent); box-shadow:var(--shadow);
+}
+input[type=range]::-moz-range-thumb{
+  width:20px; height:20px; border-radius:50%; border:2px solid var(--accent);
+  background:var(--surface); box-shadow:var(--shadow);
+}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent); outline-offset:2px}
+input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ---------- status strip ---------- */
+.status{
+  display:flex; align-items:flex-start; gap:9px; padding:9px 14px;
+  border-top:1px solid var(--rule-soft); font-size:13px; line-height:1.45;
+}
+.status[data-tone="ok"]{background:var(--surface-2); color:var(--ink-soft)}
+.status[data-tone="warn"]{background:var(--warm-wash); color:var(--warm)}
+.status .dot{flex:none; width:7px; height:7px; border-radius:50%; margin-top:6px; background:var(--accent)}
+.status[data-tone="warn"] .dot{background:var(--warm)}
+.status b{font-weight:600; color:inherit}
+.status .go{
+  appearance:none; background:transparent; border:1px solid currentColor; color:inherit;
+  font-family:var(--f-body); font-size:12px; font-weight:500; padding:2px 8px;
+  border-radius:3px; cursor:pointer; margin-left:4px; white-space:nowrap;
+}
+.status .go:hover{background:var(--surface)}
+.status .go:focus-visible{outline:2px solid currentColor; outline-offset:2px}
+
+/* ---------- interpolation rail ---------- */
+.rail{
+  display:flex; align-items:center; gap:12px; padding:14px 2px 16px;
+  font-family:var(--f-mono); font-size:12px; color:var(--ink-soft);
+}
+.rail .end{white-space:nowrap; font-variant-numeric:tabular-nums}
+.rail[data-mode="single"] .track,.rail[data-mode="single"] .hiEnd{display:none}
+.rail[data-mode="single"]{gap:10px}
+.rail .end i{
+  font-style:normal; color:var(--ink-faint); font-size:10px; letter-spacing:.06em;
+  text-transform:uppercase; display:block;
+}
+.rail .track{flex:1; height:2px; background:var(--rule); position:relative; min-width:40px}
+.rail .track::before,.rail .track::after{
+  content:""; position:absolute; top:-3px; width:1px; height:8px; background:var(--rule);
+}
+.rail .track::before{left:0}
+.rail .track::after{right:0}
+.rail .pip{
+  position:absolute; top:50%; width:11px; height:11px; border-radius:50%;
+  background:var(--accent); border:2px solid var(--surface);
+  transform:translate(-50%,-50%); transition:left .18s cubic-bezier(.4,0,.2,1);
+}
+.rail .frac{
+  font-variant-numeric:tabular-nums; color:var(--accent); font-weight:500;
+  background:var(--accent-wash); padding:2px 7px; border-radius:3px; white-space:nowrap;
+}
+
+/* ---------- property matrix ---------- */
+.matrix{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(215px,1fr));
+  gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:5px;
+  overflow:hidden; box-shadow:var(--shadow);
+}
+.cell{
+  background:var(--surface); padding:12px 14px 11px; display:flex; flex-direction:column;
+  gap:7px; min-width:0; position:relative; cursor:pointer; border:0; text-align:left;
+  font:inherit; color:inherit; transition:background .12s;
+}
+.cell:hover{background:var(--surface-2)}
+.cell:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.cell .top{display:flex; align-items:baseline; gap:7px; min-width:0}
+.cell .sym{font-family:var(--f-mono); font-weight:600; font-size:14px; color:var(--accent); flex:none}
+.cell .sym sub{font-size:9px; font-weight:500}
+.cell .nm{font-size:11.5px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cell .val{
+  font-family:var(--f-mono); font-weight:500; font-size:25px; letter-spacing:-.025em;
+  color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.05;
+  display:flex; align-items:baseline; flex-wrap:wrap;
+}
+.cell .val .x{font-size:15px; color:var(--ink-soft); margin-left:3px}
+.cell .val sup{font-size:12px; line-height:0; position:relative; top:-.55em; color:var(--ink-soft)}
+.cell .val.none{color:var(--ink-faint); font-size:20px}
+.cell .unit{font-family:var(--f-mono); font-size:11px; color:var(--ink-faint); margin-top:-3px}
+.cell .unit em{font-style:normal; color:var(--accent); opacity:.85}
+.cell svg{display:block; width:100%; height:26px; margin-top:1px; overflow:visible}
+.cell .copied{
+  position:absolute; top:9px; right:10px; font-family:var(--f-mono); font-size:10px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--accent);
+  background:var(--accent-wash); padding:2px 6px; border-radius:3px;
+  opacity:0; transition:opacity .18s; pointer-events:none;
+}
+.cell.flash .copied{opacity:1}
+.cell.filler{cursor:default; pointer-events:none}
+
+/* ---------- source table ---------- */
+.sheet{margin-top:26px}
+.sheet summary{
+  cursor:pointer; list-style:none; display:flex; align-items:center; gap:9px;
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-soft); padding:9px 0; border-top:1px solid var(--rule);
+}
+.sheet summary::-webkit-details-marker{display:none}
+.sheet summary::before{content:"+"; font-size:14px; line-height:1; color:var(--accent); width:11px}
+.sheet[open] summary::before{content:"\2212"}
+.sheet summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.tscroll{
+  overflow-x:auto; overflow-y:auto; max-height:60vh;
+  border:1px solid var(--rule); border-radius:5px; background:var(--surface);
+}
+table{border-collapse:separate; border-spacing:0; width:100%; font-family:var(--f-mono); font-size:12px}
+th,td{
+  padding:5px 11px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;
+  border-bottom:1px solid var(--rule-soft);
+}
+thead th{
+  position:sticky; top:0; background:var(--surface-2); color:var(--ink-soft);
+  font-weight:500; font-size:10px; letter-spacing:.05em; text-transform:uppercase;
+  border-bottom:1px solid var(--rule); z-index:1;
+}
+td:first-child,th:first-child{text-align:left; position:sticky; left:0; background:var(--surface)}
+thead th:first-child{background:var(--surface-2); z-index:2}
+tbody tr.br td{background:var(--accent-wash); color:var(--ink); font-weight:500}
+tbody tr.br td:first-child::before{content:"\25B8 "; color:var(--accent)}
+
+.notes{
+  margin-top:14px; font-size:12.5px; line-height:1.6; color:var(--ink-faint);
+  max-width:70ch; display:flex; flex-direction:column; gap:7px;
+}
+.notes b{color:var(--ink-soft); font-weight:600}
+.notes code{font-family:var(--f-mono); font-size:11.5px; color:var(--ink-soft)}
+
+@media (max-width:560px){
+  .masthead{padding:16px 0 10px}
+  .masthead h1{font-size:19px}
+  .entry .field{border-right:0; border-bottom:1px solid var(--rule-soft); flex-basis:100%}
+  .matrix{grid-template-columns:repeat(auto-fill, minmax(150px,1fr))}
+  .cell{padding:10px 11px 9px}
+  .cell .val{font-size:21px}
+  .rail{font-size:11px; gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Water &amp; Air at 1 atm</h1>
+    <p class="src">Cengel Appendix A &middot; SI &middot; linear interpolation</p>
+  </header>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="fluids" role="tablist" aria-label="Fluid">
+        <button type="button" role="tab" data-fluid="water" aria-selected="true">Water<span class="ph">liquid</span></button>
+        <button type="button" role="tab" data-fluid="air" aria-selected="false">Air<span class="ph">gas</span></button>
+        <button type="button" role="tab" data-fluid="steam" aria-selected="false">Water vapor<span class="ph">gas</span></button>
+      </div>
+      <div class="entry">
+        <div class="field">
+          <label class="cap" for="temp">Temp</label>
+          <input id="temp" type="number" inputmode="decimal" step="any" value="20" aria-label="Temperature">
+          <div class="units" role="group" aria-label="Temperature unit">
+            <button type="button" data-unit="C" aria-pressed="true">&deg;C</button>
+            <button type="button" data-unit="K" aria-pressed="false">K</button>
+            <button type="button" data-unit="F" aria-pressed="false">&deg;F</button>
+          </div>
+        </div>
+        <div class="slot">
+          <input id="slider" type="range" min="0" max="100" step="0.002" value="0" aria-label="Temperature slider">
+          <div class="scale"><span id="scaleLo"></span><span id="scaleHi"></span></div>
+        </div>
+      </div>
+      <div class="status" id="status" data-tone="ok"><span class="dot"></span><span id="statusText"></span></div>
+    </div>
+  </div>
+
+  <div class="rail" id="rail" data-mode="lerp">
+    <span class="end"><i id="railLoCap">lower row</i><span id="railLo"></span></span>
+    <span class="track"><span class="pip" id="railPip"></span></span>
+    <span class="end hiEnd" style="text-align:right"><i>upper row</i><span id="railHi"></span></span>
+    <span class="frac" id="railFrac"></span>
+  </div>
+
+  <div class="matrix" id="matrix"></div>
+
+  <details class="sheet">
+    <summary>Source table <span id="sheetName"></span></summary>
+    <div class="tscroll"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+    <div class="notes" id="notes"></div>
+  </details>
+</div>

@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Interpolated thermophysical properties of water, air and water vapor at 1 atm, from Cengel Appendix A (SI).">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%275%27 fill=%27%230B6E8F%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27monospace%27 font-size=%2719%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ET%3C/text%3E%3C/svg%3E">
+<title>Water &amp; Air at 1 atm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#EDF1F4; --surface:#FFFFFF; --surface-2:#F7F9FB;
+  --ink:#0E1720; --ink-soft:#5C6B79; --ink-faint:#8494A1;
+  --rule:#D2DAE2; --rule-soft:#E3E9EE;
+  --accent:#0B6E8F; --accent-wash:#E2F0F5; --on-accent:#FFFFFF;
+  --warm:#A8571F; --warm-wash:#F7EBE1;
+  --spark:#9FB4C0;
+  --shadow:0 1px 2px rgba(14,23,32,.06), 0 8px 24px -12px rgba(14,23,32,.18);
+  --f-disp:'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-body:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono:'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1218; --surface:#131E26; --surface-2:#0F1A21;
+    --ink:#E6EDF3; --ink-soft:#8A9BA9; --ink-faint:#657987;
+    --rule:#22323E; --rule-soft:#1A2831;
+    --accent:#4FC1E3; --accent-wash:#0E2C38; --on-accent:#08161C;
+    --warm:#D69255; --warm-wash:#2C1F14;
+    --spark:#4A6273;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1218; --surface:#131E26; --surface-2:#0F1A21;
+  --ink:#E6EDF3; --ink-soft:#8A9BA9; --ink-faint:#657987;
+  --rule:#22323E; --rule-soft:#1A2831;
+  --accent:#4FC1E3; --accent-wash:#0E2C38; --on-accent:#08161C;
+  --warm:#D69255; --warm-wash:#2C1F14;
+  --spark:#4A6273;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--f-body); font-size:15px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:0 16px 56px}
+
+/* ---------- masthead ---------- */
+.masthead{padding:22px 0 14px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.masthead h1{
+  font-family:var(--f-disp); font-weight:700; font-size:22px; letter-spacing:-.015em;
+  margin:0; text-wrap:balance;
+}
+.masthead .src{
+  font-family:var(--f-mono); font-size:11px; color:var(--ink-faint);
+  letter-spacing:.04em; text-transform:uppercase; margin:0;
+}
+
+/* ---------- instrument head ---------- */
+.deck{
+  position:sticky; top:0; z-index:20;
+  background:var(--ground);
+  margin:0 -16px; padding:8px 16px 12px;
+  border-bottom:1px solid var(--rule);
+}
+.panel{
+  background:var(--surface); border:1px solid var(--rule); border-radius:5px;
+  box-shadow:var(--shadow); overflow:hidden;
+}
+
+.fluids{display:flex; border-bottom:1px solid var(--rule); background:var(--surface-2)}
+.fluids button{
+  flex:1; appearance:none; border:0; background:transparent; cursor:pointer;
+  padding:10px 6px 9px; font-family:var(--f-disp); font-weight:600; font-size:14px;
+  color:var(--ink-soft); letter-spacing:-.005em; position:relative;
+  border-right:1px solid var(--rule-soft); transition:color .12s, background .12s;
+}
+.fluids button:last-child{border-right:0}
+.fluids button .ph{
+  display:block; font-family:var(--f-mono); font-weight:400; font-size:10px;
+  color:var(--ink-faint); letter-spacing:.06em; text-transform:uppercase; margin-top:2px;
+}
+.fluids button::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:transparent;
+}
+.fluids button[aria-selected="true"]{color:var(--ink); background:var(--surface)}
+.fluids button[aria-selected="true"]::after{background:var(--accent)}
+.fluids button[aria-selected="true"] .ph{color:var(--accent)}
+.fluids button:hover:not([aria-selected="true"]){background:var(--surface)}
+.fluids button:focus-visible{outline:2px solid var(--accent); outline-offset:-3px}
+
+.entry{display:flex; align-items:stretch; flex-wrap:wrap}
+.entry .field{
+  flex:1 1 190px; min-width:0; display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border-right:1px solid var(--rule-soft);
+}
+.entry .cap{
+  font-family:var(--f-mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint); white-space:nowrap;
+}
+#temp{
+  flex:1; min-width:0; width:100%; appearance:none; border:0; background:transparent;
+  font-family:var(--f-mono); font-weight:600; font-size:30px; color:var(--ink);
+  padding:0; letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+}
+#temp:focus{outline:0}
+#temp::-webkit-outer-spin-button,#temp::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.units{display:flex; align-self:center; border:1px solid var(--rule); border-radius:4px; overflow:hidden}
+.units button{
+  appearance:none; border:0; border-right:1px solid var(--rule); background:var(--surface);
+  color:var(--ink-soft); font-family:var(--f-mono); font-size:12px; font-weight:500;
+  padding:5px 9px; cursor:pointer; transition:background .12s, color .12s;
+}
+.units button:last-child{border-right:0}
+.units button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+.units button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
+.entry .slot{
+  flex:1 1 260px; display:flex; flex-direction:column; justify-content:center;
+  gap:4px; padding:10px 14px; min-width:0;
+}
+.scale{display:flex; justify-content:space-between; font-family:var(--f-mono); font-size:10px; color:var(--ink-faint)}
+input[type=range]{appearance:none; width:100%; height:22px; background:transparent; margin:0; cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px; background:var(--rule); border-radius:2px}
+input[type=range]::-moz-range-track{height:3px; background:var(--rule); border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none; width:20px; height:20px; margin-top:-8.5px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--accent); box-shadow:var(--shadow);
+}
+input[type=range]::-moz-range-thumb{
+  width:20px; height:20px; border-radius:50%; border:2px solid var(--accent);
+  background:var(--surface); box-shadow:var(--shadow);
+}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent); outline-offset:2px}
+input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ---------- status strip ---------- */
+.status{
+  display:flex; align-items:flex-start; gap:9px; padding:9px 14px;
+  border-top:1px solid var(--rule-soft); font-size:13px; line-height:1.45;
+}
+.status[data-tone="ok"]{background:var(--surface-2); color:var(--ink-soft)}
+.status[data-tone="warn"]{background:var(--warm-wash); color:var(--warm)}
+.status .dot{flex:none; width:7px; height:7px; border-radius:50%; margin-top:6px; background:var(--accent)}
+.status[data-tone="warn"] .dot{background:var(--warm)}
+.status b{font-weight:600; color:inherit}
+.status .go{
+  appearance:none; background:transparent; border:1px solid currentColor; color:inherit;
+  font-family:var(--f-body); font-size:12px; font-weight:500; padding:2px 8px;
+  border-radius:3px; cursor:pointer; margin-left:4px; white-space:nowrap;
+}
+.status .go:hover{background:var(--surface)}
+.status .go:focus-visible{outline:2px solid currentColor; outline-offset:2px}
+
+/* ---------- interpolation rail ---------- */
+.rail{
+  display:flex; align-items:center; gap:12px; padding:14px 2px 16px;
+  font-family:var(--f-mono); font-size:12px; color:var(--ink-soft);
+}
+.rail .end{white-space:nowrap; font-variant-numeric:tabular-nums}
+.rail[data-mode="single"] .track,.rail[data-mode="single"] .hiEnd{display:none}
+.rail[data-mode="single"]{gap:10px}
+.rail .end i{
+  font-style:normal; color:var(--ink-faint); font-size:10px; letter-spacing:.06em;
+  text-transform:uppercase; display:block;
+}
+.rail .track{flex:1; height:2px; background:var(--rule); position:relative; min-width:40px}
+.rail .track::before,.rail .track::after{
+  content:""; position:absolute; top:-3px; width:1px; height:8px; background:var(--rule);
+}
+.rail .track::before{left:0}
+.rail .track::after{right:0}
+.rail .pip{
+  position:absolute; top:50%; width:11px; height:11px; border-radius:50%;
+  background:var(--accent); border:2px solid var(--surface);
+  transform:translate(-50%,-50%); transition:left .18s cubic-bezier(.4,0,.2,1);
+}
+.rail .frac{
+  font-variant-numeric:tabular-nums; color:var(--accent); font-weight:500;
+  background:var(--accent-wash); padding:2px 7px; border-radius:3px; white-space:nowrap;
+}
+
+/* ---------- property matrix ---------- */
+.matrix{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(215px,1fr));
+  gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:5px;
+  overflow:hidden; box-shadow:var(--shadow);
+}
+.cell{
+  background:var(--surface); padding:12px 14px 11px; display:flex; flex-direction:column;
+  gap:7px; min-width:0; position:relative; cursor:pointer; border:0; text-align:left;
+  font:inherit; color:inherit; transition:background .12s;
+}
+.cell:hover{background:var(--surface-2)}
+.cell:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.cell .top{display:flex; align-items:baseline; gap:7px; min-width:0}
+.cell .sym{font-family:var(--f-mono); font-weight:600; font-size:14px; color:var(--accent); flex:none}
+.cell .sym sub{font-size:9px; font-weight:500}
+.cell .nm{font-size:11.5px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cell .val{
+  font-family:var(--f-mono); font-weight:500; font-size:25px; letter-spacing:-.025em;
+  color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.05;
+  display:flex; align-items:baseline; flex-wrap:wrap;
+}
+.cell .val .x{font-size:15px; color:var(--ink-soft); margin-left:3px}
+.cell .val sup{font-size:12px; line-height:0; position:relative; top:-.55em; color:var(--ink-soft)}
+.cell .val.none{color:var(--ink-faint); font-size:20px}
+.cell .unit{font-family:var(--f-mono); font-size:11px; color:var(--ink-faint); margin-top:-3px}
+.cell .unit em{font-style:normal; color:var(--accent); opacity:.85}
+.cell svg{display:block; width:100%; height:26px; margin-top:1px; overflow:visible}
+.cell .copied{
+  position:absolute; top:9px; right:10px; font-family:var(--f-mono); font-size:10px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--accent);
+  background:var(--accent-wash); padding:2px 6px; border-radius:3px;
+  opacity:0; transition:opacity .18s; pointer-events:none;
+}
+.cell.flash .copied{opacity:1}
+.cell.filler{cursor:default; pointer-events:none}
+
+/* ---------- source table ---------- */
+.sheet{margin-top:26px}
+.sheet summary{
+  cursor:pointer; list-style:none; display:flex; align-items:center; gap:9px;
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-soft); padding:9px 0; border-top:1px solid var(--rule);
+}
+.sheet summary::-webkit-details-marker{display:none}
+.sheet summary::before{content:"+"; font-size:14px; line-height:1; color:var(--accent); width:11px}
+.sheet[open] summary::before{content:"\2212"}
+.sheet summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.tscroll{
+  overflow-x:auto; overflow-y:auto; max-height:60vh;
+  border:1px solid var(--rule); border-radius:5px; background:var(--surface);
+}
+table{border-collapse:separate; border-spacing:0; width:100%; font-family:var(--f-mono); font-size:12px}
+th,td{
+  padding:5px 11px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;
+  border-bottom:1px solid var(--rule-soft);
+}
+thead th{
+  position:sticky; top:0; background:var(--surface-2); color:var(--ink-soft);
+  font-weight:500; font-size:10px; letter-spacing:.05em; text-transform:uppercase;
+  border-bottom:1px solid var(--rule); z-index:1;
+}
+td:first-child,th:first-child{text-align:left; position:sticky; left:0; background:var(--surface)}
+thead th:first-child{background:var(--surface-2); z-index:2}
+tbody tr.br td{background:var(--accent-wash); color:var(--ink); font-weight:500}
+tbody tr.br td:first-child::before{content:"\25B8 "; color:var(--accent)}
+
+.notes{
+  margin-top:14px; font-size:12.5px; line-height:1.6; color:var(--ink-faint);
+  max-width:70ch; display:flex; flex-direction:column; gap:7px;
+}
+.notes b{color:var(--ink-soft); font-weight:600}
+.notes code{font-family:var(--f-mono); font-size:11.5px; color:var(--ink-soft)}
+
+@media (max-width:560px){
+  .masthead{padding:16px 0 10px}
+  .masthead h1{font-size:19px}
+  .entry .field{border-right:0; border-bottom:1px solid var(--rule-soft); flex-basis:100%}
+  .matrix{grid-template-columns:repeat(auto-fill, minmax(150px,1fr))}
+  .cell{padding:10px 11px 9px}
+  .cell .val{font-size:21px}
+  .rail{font-size:11px; gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Water &amp; Air at 1 atm</h1>
+    <p class="src">Cengel Appendix A &middot; SI &middot; linear interpolation</p>
+  </header>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="fluids" role="tablist" aria-label="Fluid">
+        <button type="button" role="tab" data-fluid="water" aria-selected="true">Water<span class="ph">liquid</span></button>
+        <button type="button" role="tab" data-fluid="air" aria-selected="false">Air<span class="ph">gas</span></button>
+        <button type="button" role="tab" data-fluid="steam" aria-selected="false">Water vapor<span class="ph">gas</span></button>
+      </div>
+      <div class="entry">
+        <div class="field">
+          <label class="cap" for="temp">Temp</label>
+          <input id="temp" type="number" inputmode="decimal" step="any" value="20" aria-label="Temperature">
+          <div class="units" role="group" aria-label="Temperature unit">
+            <button type="button" data-unit="C" aria-pressed="true">&deg;C</button>
+            <button type="button" data-unit="K" aria-pressed="false">K</button>
+            <button type="button" data-unit="F" aria-pressed="false">&deg;F</button>
+          </div>
+        </div>
+        <div class="slot">
+          <input id="slider" type="range" min="0" max="100" step="0.002" value="0" aria-label="Temperature slider">
+          <div class="scale"><span id="scaleLo"></span><span id="scaleHi"></span></div>
+        </div>
+      </div>
+      <div class="status" id="status" data-tone="ok"><span class="dot"></span><span id="statusText"></span></div>
+    </div>
+  </div>
+
+  <div class="rail" id="rail" data-mode="lerp">
+    <span class="end"><i id="railLoCap">lower row</i><span id="railLo"></span></span>
+    <span class="track"><span class="pip" id="railPip"></span></span>
+    <span class="end hiEnd" style="text-align:right"><i>upper row</i><span id="railHi"></span></span>
+    <span class="frac" id="railFrac"></span>
+  </div>
+
+  <div class="matrix" id="matrix"></div>
+
+  <details class="sheet">
+    <summary>Source table <span id="sheetName"></span></summary>
+    <div class="tscroll"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+    <div class="notes" id="notes"></div>
+  </details>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Water & Air at 1 atm — property lookup by linear interpolation
+   Data transcribed from Cengel, Appendix A (SI): Tables A-15, A-22, A-23.
+   --------------------------------------------------------------- */
+const TABLES = {
+  water:[
+    [0.01,0.6113,999.8,0.0048,2501,4217,1854,0.561,0.0171,0.001792,9.22e-06,13.5,1,-6.8e-05],
+    [5,0.8721,999.9,0.0068,2490,4205,1857,0.571,0.0173,0.001519,9.34e-06,11.2,1,1.5e-05],
+    [10,1.2276,999.7,0.0094,2478,4194,1862,0.58,0.0176,0.001307,9.46e-06,9.45,1,0.000733],
+    [15,1.7051,999.1,0.0128,2466,4185,1863,0.589,0.0179,0.001138,9.59e-06,8.09,1,0.000138],
+    [20,2.339,998,0.0173,2454,4182,1867,0.598,0.0182,0.001002,9.73e-06,7.01,1,0.000195],
+    [25,3.169,997,0.0231,2442,4180,1870,0.607,0.0186,0.000891,9.87e-06,6.14,1,0.000247],
+    [30,4.246,996,0.0304,2431,4178,1875,0.615,0.0189,0.000798,1.001e-05,5.42,1,0.000294],
+    [35,5.628,994,0.0397,2419,4178,1880,0.623,0.0192,0.00072,1.016e-05,4.83,1,0.000337],
+    [40,7.384,992.1,0.0512,2407,4179,1885,0.631,0.0196,0.000653,1.031e-05,4.32,1,0.000377],
+    [45,9.593,990.1,0.0655,2395,4180,1892,0.637,0.02,0.000596,1.046e-05,3.91,1,0.000415],
+    [50,12.35,988.1,0.0831,2383,4181,1900,0.644,0.0204,0.000547,1.062e-05,3.55,1,0.000451],
+    [55,15.76,985.2,0.1045,2371,4183,1908,0.649,0.0208,0.000504,1.077e-05,3.25,1,0.000484],
+    [60,19.94,983.3,0.1304,2359,4185,1916,0.654,0.0212,0.000467,1.093e-05,2.99,1,0.000517],
+    [65,25.03,980.4,0.1614,2346,4187,1926,0.659,0.0216,0.000433,1.11e-05,2.75,1,0.000548],
+    [70,31.19,977.5,0.1983,2334,4190,1936,0.663,0.0221,0.000404,1.126e-05,2.55,1,0.000578],
+    [75,38.58,974.7,0.2421,2321,4193,1948,0.667,0.0225,0.000378,1.142e-05,2.38,1,0.000607],
+    [80,47.39,971.8,0.2935,2309,4197,1962,0.67,0.023,0.000355,1.159e-05,2.22,1,0.000653],
+    [85,57.83,968.1,0.3536,2296,4201,1977,0.673,0.0235,0.000333,1.176e-05,2.08,1,0.00067],
+    [90,70.14,965.3,0.4235,2283,4206,1993,0.675,0.024,0.000315,1.193e-05,1.96,1,0.000702],
+    [95,84.55,961.5,0.5045,2270,4212,2010,0.677,0.0246,0.000297,1.21e-05,1.85,1,0.000716],
+    [100,101.33,957.9,0.5978,2257,4217,2029,0.679,0.0251,0.000282,1.227e-05,1.75,1,0.00075],
+    [110,143.27,950.6,0.8263,2230,4229,2071,0.682,0.0262,0.000255,1.261e-05,1.58,1,0.000798],
+    [120,198.53,943.4,1.121,2203,4244,2120,0.683,0.0275,0.000232,1.296e-05,1.44,1,0.000858],
+    [130,270.1,934.6,1.496,2174,4263,2177,0.684,0.0288,0.000213,1.33e-05,1.33,1.01,0.000913],
+    [140,361.3,921.7,1.965,2145,4286,2244,0.683,0.0301,0.000197,1.365e-05,1.24,1.02,0.00097],
+    [150,475.8,916.6,2.546,2114,4311,2314,0.682,0.0316,0.000183,1.399e-05,1.16,1.02,0.001025],
+    [160,617.8,907.4,3.256,2083,4340,2420,0.68,0.0331,0.00017,1.434e-05,1.09,1.05,0.001145],
+    [170,791.7,897.7,4.119,2050,4370,2490,0.677,0.0347,0.00016,1.468e-05,1.03,1.05,0.001178],
+    [180,1002.1,887.3,5.153,2015,4410,2590,0.673,0.0364,0.00015,1.502e-05,0.983,1.07,0.00121],
+    [190,1254.4,876.4,6.388,1979,4460,2710,0.669,0.0382,0.000142,1.537e-05,0.947,1.09,0.00128],
+    [200,1553.8,864.3,7.852,1941,4500,2840,0.663,0.0401,0.000134,1.571e-05,0.91,1.11,0.00135],
+    [220,2318,840.3,11.6,1859,4610,3110,0.65,0.0442,0.000122,1.641e-05,0.865,1.15,0.00152],
+    [240,3344,813.7,16.73,1767,4760,3520,0.632,0.0487,0.000111,1.712e-05,0.836,1.24,0.00172],
+    [260,4688,783.7,23.69,1663,4970,4070,0.609,0.054,0.000102,1.788e-05,0.832,1.35,0.002],
+    [280,6412,750.8,33.15,1544,5280,4835,0.581,0.0605,9.4e-05,1.87e-05,0.854,1.49,0.00238],
+    [300,8581,713.8,46.15,1405,5750,5980,0.548,0.0695,8.6e-05,1.965e-05,0.902,1.69,0.00295],
+    [320,11274,667.1,64.57,1239,6540,7900,0.509,0.0836,7.8e-05,2.084e-05,1,1.97,null],
+    [340,14586,610.5,92.62,1028,8240,11870,0.469,0.11,7e-05,2.255e-05,1.23,2.43,null],
+    [360,18651,528.3,144,720,14690,25800,0.427,0.178,6e-05,2.571e-05,2.06,3.73,null]
+  ],
+  air:[
+    [-150,2.866,983,0.01171,4.158e-06,8.636e-06,3.013e-06,0.7246],
+    [-100,2.038,966,0.01582,8.036e-06,1.189e-05,5.837e-06,0.7263],
+    [-50,1.582,999,0.01979,1.252e-05,1.474e-05,9.319e-06,0.744],
+    [-40,1.514,1002,0.02057,1.356e-05,1.527e-05,1.008e-05,0.7436],
+    [-30,1.451,1004,0.02134,1.465e-05,1.579e-05,1.087e-05,0.7425],
+    [-20,1.394,1005,0.02211,1.578e-05,1.63e-05,1.169e-05,0.7408],
+    [-10,1.341,1006,0.02288,1.696e-05,1.68e-05,1.252e-05,0.7387],
+    [0,1.292,1006,0.02364,1.818e-05,1.729e-05,1.338e-05,0.7362],
+    [5,1.269,1006,0.02401,1.88e-05,1.754e-05,1.382e-05,0.735],
+    [10,1.246,1006,0.02439,1.944e-05,1.778e-05,1.426e-05,0.7336],
+    [15,1.225,1007,0.02476,2.009e-05,1.802e-05,1.47e-05,0.7323],
+    [20,1.204,1007,0.02514,2.074e-05,1.825e-05,1.516e-05,0.7309],
+    [25,1.184,1007,0.02551,2.141e-05,1.849e-05,1.562e-05,0.7296],
+    [30,1.164,1007,0.02588,2.208e-05,1.872e-05,1.608e-05,0.7282],
+    [35,1.145,1007,0.02625,2.277e-05,1.895e-05,1.655e-05,0.7268],
+    [40,1.127,1007,0.02662,2.346e-05,1.918e-05,1.702e-05,0.7255],
+    [45,1.109,1007,0.02699,2.416e-05,1.941e-05,1.75e-05,0.7241],
+    [50,1.092,1007,0.02735,2.487e-05,1.963e-05,1.798e-05,0.7228],
+    [60,1.059,1007,0.02808,2.632e-05,2.008e-05,1.896e-05,0.7202],
+    [70,1.028,1007,0.02881,2.78e-05,2.052e-05,1.995e-05,0.7177],
+    [80,0.9994,1008,0.02953,2.931e-05,2.096e-05,2.097e-05,0.7154],
+    [90,0.9718,1008,0.03024,3.086e-05,2.139e-05,2.201e-05,0.7132],
+    [100,0.9458,1009,0.03095,3.243e-05,2.181e-05,2.306e-05,0.7111],
+    [120,0.8977,1011,0.03235,3.565e-05,2.264e-05,2.522e-05,0.7073],
+    [140,0.8542,1013,0.03374,3.898e-05,2.345e-05,2.745e-05,0.7041],
+    [160,0.8148,1016,0.03511,4.241e-05,2.42e-05,2.975e-05,0.7014],
+    [180,0.7788,1019,0.03646,4.593e-05,2.504e-05,3.212e-05,0.6992],
+    [200,0.7459,1023,0.03779,4.954e-05,2.577e-05,3.455e-05,0.6974],
+    [250,0.6746,1033,0.04104,5.89e-05,2.76e-05,4.091e-05,0.6946],
+    [300,0.6158,1044,0.04418,6.871e-05,2.934e-05,4.765e-05,0.6935],
+    [350,0.5664,1056,0.04721,7.892e-05,3.101e-05,5.475e-05,0.6937],
+    [400,0.5243,1069,0.05015,8.951e-05,3.261e-05,6.219e-05,0.6948],
+    [450,0.488,1081,0.05298,0.0001004,3.415e-05,6.997e-05,0.6965],
+    [500,0.4565,1093,0.05572,0.0001117,3.563e-05,7.806e-05,0.6986],
+    [600,0.4042,1115,0.06093,0.0001352,3.846e-05,9.515e-05,0.7037],
+    [700,0.3627,1135,0.06581,0.0001598,4.111e-05,0.0001133,0.7092],
+    [800,0.3289,1153,0.07037,0.0001855,4.362e-05,0.0001326,0.7149],
+    [900,0.3008,1169,0.07465,0.0002122,4.6e-05,0.0001529,0.7206],
+    [1000,0.2772,1184,0.07868,0.0002398,4.826e-05,0.0001741,0.726],
+    [1500,0.199,1234,0.09599,0.0003908,5.817e-05,0.0002922,0.7478],
+    [2000,0.1553,1264,0.11113,0.0005664,6.63e-05,0.000427,0.7539]
+  ],
+  steam:[
+    [-50,0.9839,1892,0.01353,7.271e-06,7.187e-06,7.305e-06,1.0047],
+    [0,0.8038,1874,0.01673,1.11e-05,8.956e-06,1.114e-05,1.0033],
+    [50,0.6794,1874,0.02032,1.596e-05,1.078e-05,1.587e-05,0.9944],
+    [100,0.5884,1887,0.02429,2.187e-05,1.265e-05,2.15e-05,0.983],
+    [150,0.5189,1908,0.02861,2.89e-05,1.456e-05,2.806e-05,0.9712],
+    [200,0.464,1935,0.03326,3.705e-05,1.65e-05,3.556e-05,0.9599],
+    [300,0.3831,1997,0.04345,5.68e-05,2.045e-05,5.34e-05,0.9401],
+    [400,0.3262,2066,0.05467,8.114e-05,2.446e-05,7.498e-05,0.924],
+    [500,0.284,2137,0.06677,0.00011,2.847e-05,0.0001002,0.9108],
+    [1000,0.1725,2471,0.13623,0.0003196,4.762e-05,0.0002761,0.8639],
+    [1500,0.1238,2736,0.21301,0.0006288,6.411e-05,0.0005177,0.8233],
+    [2000,0.0966,2928,0.29183,0.001032,7.808e-05,0.0008084,0.7833]
+  ]
+};
+
+/* Column order
+   water (A-15): T Psat rho_l rho_v h_fg cp_l cp_v k_l k_v mu_l mu_v Pr_l Pr_v beta
+   air   (A-22): T rho cp k alpha mu nu Pr
+   steam (A-23): T rho cp k alpha mu nu Pr                                        */
+
+const U = {
+  rho: 'kg/m&sup3;', cp: 'J/kg&middot;K', k: 'W/m&middot;K',
+  mu: 'kg/m&middot;s', nu: 'm&sup2;/s', al: 'm&sup2;/s', pr: '&mdash;', beta: '1/K'
+};
+
+const GAS_PROPS = [
+  {key:'rho', sym:'&rho;',            name:'Density',              unit:U.rho, f:r=>r[1]},
+  {key:'cp',  sym:'c<sub>p</sub>',    name:'Specific heat',        unit:U.cp,  f:r=>r[2]},
+  {key:'k',   sym:'k',                name:'Thermal conductivity', unit:U.k,   f:r=>r[3]},
+  {key:'mu',  sym:'&mu;',             name:'Dynamic viscosity',    unit:U.mu,  f:r=>r[5]},
+  {key:'nu',  sym:'&nu;',             name:'Kinematic viscosity',  unit:U.nu,  f:r=>r[6]},
+  {key:'al',  sym:'&alpha;',          name:'Thermal diffusivity',  unit:U.al,  f:r=>r[4]},
+  {key:'pr',  sym:'Pr',               name:'Prandtl number',       unit:U.pr,  f:r=>r[7]},
+  {key:'beta',sym:'&beta;',           name:'Expansion coeff.',     unit:U.beta,f:r=>1/(r[0]+273.15), from:'1/T, ideal gas'}
+];
+
+const FLUIDS = {
+  water: {
+    label:'Water', phase:'liquid', table:'A&ndash;15', title:'Properties of saturated water',
+    rows: TABLES.water, softMin: 0,
+    props: [
+      {key:'rho', sym:'&rho;',         name:'Density',              unit:U.rho, f:r=>r[2]},
+      {key:'cp',  sym:'c<sub>p</sub>', name:'Specific heat',        unit:U.cp,  f:r=>r[5]},
+      {key:'k',   sym:'k',             name:'Thermal conductivity', unit:U.k,   f:r=>r[7]},
+      {key:'mu',  sym:'&mu;',          name:'Dynamic viscosity',    unit:U.mu,  f:r=>r[9]},
+      {key:'nu',  sym:'&nu;',          name:'Kinematic viscosity',  unit:U.nu,  f:r=>r[9]/r[2], from:'&mu;/&rho;'},
+      {key:'al',  sym:'&alpha;',       name:'Thermal diffusivity',  unit:U.al,  f:r=>r[7]/(r[2]*r[5]), from:'k/&rho;c<sub>p</sub>'},
+      {key:'pr',  sym:'Pr',            name:'Prandtl number',       unit:U.pr,  f:r=>r[11]},
+      {key:'beta',sym:'&beta;',        name:'Expansion coeff.',     unit:U.beta,f:r=>r[13]},
+      {key:'psat',sym:'P<sub>sat</sub>',name:'Saturation pressure', unit:'kPa', f:r=>r[1]},
+      {key:'hfg', sym:'h<sub>fg</sub>',name:'Heat of vaporization', unit:'kJ/kg',f:r=>r[4]}
+    ],
+    sheet: [['T','&deg;C',r=>r[0]],['P sat','kPa',r=>r[1]],['&rho;','kg/m&sup3;',r=>r[2]],
+            ['c p','J/kg&middot;K',r=>r[5]],['k','W/m&middot;K',r=>r[7]],['&mu;','kg/m&middot;s',r=>r[9]],
+            ['Pr','',r=>r[11]],['&beta;','1/K',r=>r[13]],['h fg','kJ/kg',r=>r[4]]],
+    notes: [
+      '<b>Table A&ndash;15</b> &mdash; Properties of saturated water. The saturated-<i>liquid</i> columns are shown here.',
+      'Cengel&rsquo;s note 1: kinematic viscosity and thermal diffusivity are not tabulated &mdash; they are computed here from <code>&nu; = &mu;/&rho;</code> and <code>&alpha; = k/&rho;c<sub>p</sub></code>. The tabulated properties (except vapour density) may be used at any pressure with negligible error, except near the critical point &mdash; which is why this table serves for water at 1 atm.',
+      '0.01 &deg;C, 100 &deg;C and 374.14 &deg;C are the triple, boiling and critical points of water. The table&rsquo;s first row is 0.01 &deg;C; an entry of 0 &deg;C reads that row, which is identical to four significant figures.',
+      'The final table row (374.14 &deg;C, the critical point) is omitted here: most of its property columns are blank in the source.'
+    ]
+  },
+  air: {
+    label:'Air', phase:'gas', table:'A&ndash;22', title:'Properties of air at 1 atm pressure',
+    rows: TABLES.air, props: GAS_PROPS,
+    sheet: [['T','&deg;C',r=>r[0]],['&rho;','kg/m&sup3;',r=>r[1]],['c p','J/kg&middot;K',r=>r[2]],
+            ['k','W/m&middot;K',r=>r[3]],['&alpha;','m&sup2;/s',r=>r[4]],['&mu;','kg/m&middot;s',r=>r[5]],
+            ['&nu;','m&sup2;/s',r=>r[6]],['Pr','',r=>r[7]]],
+    notes: [
+      '<b>Table A&ndash;22</b> &mdash; Properties of air at 1 atm pressure.',
+      'Cengel&rsquo;s note: for ideal gases <code>c<sub>p</sub></code>, <code>k</code>, <code>&mu;</code> and <code>Pr</code> are independent of pressure. At a pressure <i>P</i> in atm, multiply <code>&rho;</code> by <i>P</i> and divide <code>&nu;</code> and <code>&alpha;</code> by <i>P</i>.',
+      'The volume expansion coefficient is not tabulated; for an ideal gas <code>&beta; = 1/T</code> with <i>T</i> in kelvin, which is what is shown above.'
+    ]
+  },
+  steam: {
+    label:'Water vapor', phase:'gas', table:'A&ndash;23', title:'Properties of gases at 1 atm pressure &mdash; water vapor, H&#8322;O',
+    rows: TABLES.steam, props: GAS_PROPS,
+    sheet: [['T','&deg;C',r=>r[0]],['&rho;','kg/m&sup3;',r=>r[1]],['c p','J/kg&middot;K',r=>r[2]],
+            ['k','W/m&middot;K',r=>r[3]],['&alpha;','m&sup2;/s',r=>r[4]],['&mu;','kg/m&middot;s',r=>r[5]],
+            ['&nu;','m&sup2;/s',r=>r[6]],['Pr','',r=>r[7]]],
+    notes: [
+      '<b>Table A&ndash;23</b> &mdash; Properties of gases at 1 atm pressure, water vapor block.',
+      'Rows are 50 &deg;C apart up to 200 &deg;C, then 100 &deg;C and wider. Interpolation across a wide row spacing is less accurate than it looks &mdash; check the curvature in each sparkline before trusting a mid-span reading.',
+      'Same pressure scaling as any ideal gas: multiply <code>&rho;</code> by <i>P</i> in atm, divide <code>&nu;</code> and <code>&alpha;</code> by <i>P</i>. <code>&beta; = 1/T</code> (kelvin).'
+    ]
+  }
+};
+
+/* ---------------- state ---------------- */
+let fluid = 'water', unit = 'C', tempC = 20;
+try {
+  const s = JSON.parse(localStorage.getItem('wa1atm') || '{}');
+  if (FLUIDS[s.fluid]) fluid = s.fluid;
+  if (['C','K','F'].indexOf(s.unit) >= 0) unit = s.unit;
+  if (typeof s.tempC === 'number' && isFinite(s.tempC)) tempC = s.tempC;
+} catch (e) { /* first run, or storage blocked */ }
+const save = () => { try { localStorage.setItem('wa1atm', JSON.stringify({fluid, unit, tempC})); } catch (e) {} };
+
+/* ---------------- units ---------------- */
+const toC   = (v,u) => u === 'C' ? v : u === 'K' ? v - 273.15 : (v - 32) * 5 / 9;
+const fromC = (c,u) => u === 'C' ? c : u === 'K' ? c + 273.15 : c * 9 / 5 + 32;
+const uSym  = u => u === 'C' ? '°C' : u === 'K' ? 'K' : '°F';
+const tidy  = v => { const r = Math.round(v * 100) / 100; return String(r); };
+
+/* ---------------- interpolation ---------------- */
+function lookup(fl, T) {
+  const rows = fl.rows, n = rows.length;
+  const lo = rows[0][0], hi = rows[n - 1][0];
+  const softMin = fl.softMin != null ? fl.softMin : lo;
+
+  if (T <= lo) {
+    return {row: rows[0].slice(), i: 0, j: 0, frac: 0,
+            mode: T < softMin ? 'clampLo' : (T === lo ? 'exact' : 'snapLo')};
+  }
+  if (T >= hi) {
+    return {row: rows[n - 1].slice(), i: n - 1, j: n - 1, frac: 0,
+            mode: T > hi ? 'clampHi' : 'exact'};
+  }
+  let i = 0;
+  for (let q = 0; q < n - 1; q++) if (rows[q][0] <= T) i = q;
+  const j = i + 1, a = rows[i][0], b = rows[j][0];
+  const frac = (T - a) / (b - a);
+  const row = rows[i].map((v, c) => {
+    const w = rows[j][c];
+    return (v === null || w === null) ? null : v + (w - v) * frac;
+  });
+  row[0] = T;
+  return {row, i, j, frac, mode: frac === 0 ? 'exact' : 'lerp'};
+}
+
+/* slider runs in table-row index space, so every row interval gets equal travel */
+function sliderToT(rows, s) {
+  const i = Math.max(0, Math.min(Math.floor(s), rows.length - 2));
+  const f = s - i;
+  const T = rows[i][0] + (rows[i + 1][0] - rows[i][0]) * f;
+  const r = Math.round(T * 10) / 10;
+  const near = rows[i][0], next = rows[i + 1][0];
+  if (Math.abs(r - near) < 0.06) return near;
+  if (Math.abs(r - next) < 0.06) return next;
+  return r;
+}
+function tToSlider(rows, T) {
+  const n = rows.length;
+  if (T <= rows[0][0]) return 0;
+  if (T >= rows[n - 1][0]) return n - 1;
+  let i = 0;
+  for (let q = 0; q < n - 1; q++) if (rows[q][0] <= T) i = q;
+  return i + (T - rows[i][0]) / (rows[i + 1][0] - rows[i][0]);
+}
+
+/* ---------------- number formatting ---------------- */
+function fmt(v) {
+  if (v === null || v === undefined || !isFinite(v)) return {m: '—', e: null};
+  if (v === 0) return {m: '0', e: null};
+  const ex = Math.floor(Math.log10(Math.abs(v)));
+  if (ex >= 4 && ex < 7) return {m: String(Math.round(v)), e: null};
+  if (ex >= -2 && ex < 4) {
+    let s = v.toPrecision(4);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return {m: s, e: null};
+  }
+  return {m: (v / Math.pow(10, ex)).toFixed(3), e: ex};
+}
+function fmtHTML(v) {
+  const f = fmt(v);
+  if (f.e === null) return f.m;
+  return f.m + '<span class="x">×10</span><sup>' + String(f.e).replace('-', '−') + '</sup>';
+}
+const plain = v => (v === null || !isFinite(v)) ? '' : String(Number(v.toPrecision(6)));
+
+/* ---------------- sparkline ---------------- */
+function sparkline(svg, series, xIdx, xMax, value) {
+  const W = Math.max(60, svg.clientWidth || svg.parentNode.clientWidth - 28), H = 26, P = 3.5;
+  const pts = [];
+  for (let i = 0; i < series.length; i++) {
+    const v = series[i];
+    if (v !== null && isFinite(v)) pts.push([i, v]);
+  }
+  if (pts.length < 2) { svg.innerHTML = ''; return; }
+  const vals = pts.map(p => p[1]);
+  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  const useLog = lo > 0 && hi / lo > 20;
+  const tf = useLog ? Math.log10 : (x => x);
+  let a = tf(lo), b = tf(hi);
+  if (b - a === 0) { a -= 0.5; b += 0.5; }
+  const X = i => (i / xMax) * W;
+  const Y = v => {
+    const y = H - P - ((tf(v) - a) / (b - a)) * (H - 2 * P);
+    return Math.max(P, Math.min(H - P, y));
+  };
+  const line = pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  const area = X(pts[0][0]).toFixed(1) + ',' + H + ' ' + line + ' ' + X(pts[pts.length - 1][0]).toFixed(1) + ',' + H;
+  const cx = X(xIdx), cy = (value !== null && isFinite(value)) ? Y(value) : null;
+
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.innerHTML =
+    '<polygon points="' + area + '" fill="var(--spark)" opacity=".13"></polygon>' +
+    '<polyline points="' + line + '" fill="none" stroke="var(--spark)" stroke-width="1.25" ' +
+      'stroke-linejoin="round" stroke-linecap="round"></polyline>' +
+    (cy === null ? '' :
+      '<line x1="' + cx.toFixed(1) + '" y1="0" x2="' + cx.toFixed(1) + '" y2="' + H + '" ' +
+        'stroke="var(--accent)" stroke-width="1" opacity=".28"></line>' +
+      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="2.6" fill="var(--accent)"></circle>');
+}
+
+/* ---------------- DOM ---------------- */
+const $ = id => document.getElementById(id);
+const elTemp = $('temp'), elSlider = $('slider'), elMatrix = $('matrix');
+
+function buildCells() {
+  const fl = FLUIDS[fluid];
+  elMatrix.innerHTML = fl.props.map(p =>
+    '<button type="button" class="cell" data-key="' + p.key + '">' +
+      '<span class="copied">copied</span>' +
+      '<span class="top"><span class="sym">' + p.sym + '</span>' +
+      '<span class="nm">' + p.name + '</span></span>' +
+      '<span class="val"></span>' +
+      '<span class="unit">' + p.unit + (p.from ? ' <em>= ' + p.from + '</em>' : '') + '</span>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>' +
+    '</button>'
+  ).join('');
+
+  elMatrix.querySelectorAll('.cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      const txt = cell.dataset.plain || '';
+      if (!txt) return;
+      const done = () => {
+        cell.classList.add('flash');
+        setTimeout(() => cell.classList.remove('flash'), 900);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, () => legacyCopy(txt, done));
+      } else legacyCopy(txt, done);
+    });
+  });
+}
+/* the matrix draws its hairlines with a 1px gap over a ruled background, so any
+   remainder in the last row would show as a bare strip — fill it with blank cells */
+function padGrid() {
+  elMatrix.querySelectorAll('.filler').forEach(f => f.remove());
+  const cols = getComputedStyle(elMatrix).gridTemplateColumns.split(' ').filter(Boolean).length;
+  if (!cols) return;
+  const rem = (cols - (FLUIDS[fluid].props.length % cols)) % cols;
+  for (let i = 0; i < rem; i++) {
+    const s = document.createElement('span');
+    s.className = 'cell filler';
+    s.setAttribute('aria-hidden', 'true');
+    elMatrix.appendChild(s);
+  }
+}
+
+function legacyCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function buildSheet() {
+  const fl = FLUIDS[fluid];
+  $('sheetName').innerHTML = '&mdash; ' + fl.table + ' &middot; ' + fl.title;
+  const head = fl.sheet.map(c =>
+    '<th>' + c[0] + (c[1] ? '<br>' + c[1] : '') + '</th>').join('');
+  $('sheet').querySelector('thead').innerHTML = '<tr>' + head + '</tr>';
+  $('sheet').querySelector('tbody').innerHTML = fl.rows.map((r, i) =>
+    '<tr data-i="' + i + '">' + fl.sheet.map(c => {
+      const v = c[2](r);
+      return '<td>' + (v === null ? '—' : fmtHTML(v)) + '</td>';
+    }).join('') + '</tr>').join('');
+  $('notes').innerHTML = fl.notes.map(n => '<p style="margin:0">' + n + '</p>').join('');
+}
+
+function render() {
+  const fl = FLUIDS[fluid], rows = fl.rows, n = rows.length;
+  const res = lookup(fl, tempC);
+  const usedT = res.row[0];
+
+  /* ---- readouts ---- */
+  fl.props.forEach(p => {
+    const cell = elMatrix.querySelector('[data-key="' + p.key + '"]');
+    if (!cell) return;
+    let v = null;
+    try { v = p.f(res.row); } catch (e) { v = null; }
+    if (v !== null && !isFinite(v)) v = null;
+    const box = cell.querySelector('.val');
+    box.innerHTML = v === null ? '—' : fmtHTML(v);
+    box.classList.toggle('none', v === null);
+    cell.dataset.plain = plain(v);
+    cell.title = v === null ? 'Not tabulated at this temperature'
+                            : 'Tap to copy ' + plain(v);
+    const series = rows.map(r => { try { const x = p.f(r); return isFinite(x) ? x : null; } catch (e) { return null; } });
+    sparkline(cell.querySelector('svg'), series, tToSlider(rows, usedT), n - 1, v);
+  });
+
+  /* ---- interpolation rail ---- */
+  const uS = uSym(unit);
+  const showT = t => tidy(fromC(t, unit)) + ' ' + uS;
+  if (res.mode === 'lerp') {
+    $('rail').dataset.mode = 'lerp';
+    $('railLoCap').textContent = 'lower row';
+    $('railLo').textContent = showT(rows[res.i][0]);
+    $('railHi').textContent = showT(rows[res.j][0]);
+    $('railPip').style.left = (res.frac * 100).toFixed(2) + '%';
+    $('railFrac').textContent = (res.frac * 100).toFixed(1) + '% across';
+  } else {
+    const clamped = res.mode === 'clampLo' || res.mode === 'clampHi';
+    $('rail').dataset.mode = 'single';
+    $('railLoCap').textContent = clamped ? 'nearest row' : 'table row';
+    $('railLo').textContent = showT(usedT);
+    $('railFrac').textContent = clamped ? 'clamped to table end' : 'read directly, no interpolation';
+  }
+
+  /* ---- status ---- */
+  const st = $('status'), txt = $('statusText');
+  let tone = 'ok', msg = '';
+  const tMin = rows[0][0], tMax = rows[n - 1][0];
+  const range = 'the table covers ' + tidy(fromC(fl.softMin != null ? fl.softMin : tMin, unit)) +
+                ' to ' + tidy(fromC(tMax, unit)) + ' ' + uS;
+
+  if (res.mode === 'clampLo' || res.mode === 'clampHi') {
+    tone = 'warn';
+    msg = '<b>Outside the table.</b> Showing the ' + (res.mode === 'clampLo' ? 'first' : 'last') +
+          ' row, ' + showT(usedT) + ' &mdash; ' + range + '. No extrapolation.';
+  } else if (fluid === 'water' && tempC > 100) {
+    tone = 'warn';
+    msg = '<b>Water boils at 100 &deg;C under 1 atm.</b> These are saturated-liquid values at P<sub>sat</sub> = ' +
+          fmt(res.row[1]).m + ' kPa, not 1 atm.' +
+          '<button type="button" class="go" data-go="steam">Use water vapor</button>';
+  } else if (fluid === 'steam' && tempC < 100) {
+    tone = 'warn';
+    msg = '<b>Below 100 &deg;C water vapor at a full 1 atm is hypothetical.</b> Useful for moist-air work, where vapor sits at its partial pressure.' +
+          '<button type="button" class="go" data-go="water">Use liquid water</button>';
+  } else if (fluid === 'water') {
+    msg = 'Liquid water at 1 atm. Saturated-liquid properties are nearly pressure-independent, so this table applies.';
+  } else if (fluid === 'air') {
+    msg = 'Air at 1 atm. At another pressure <i>P</i> in atm: multiply &rho; by <i>P</i>, divide &nu; and &alpha; by <i>P</i>.';
+  } else {
+    msg = 'Superheated steam at 1 atm.';
+  }
+  st.dataset.tone = tone;
+  txt.innerHTML = msg;
+  const go = txt.querySelector('.go');
+  if (go) go.addEventListener('click', () => setFluid(go.dataset.go));
+
+  /* ---- source table highlight ---- */
+  const tb = $('sheet').querySelector('tbody');
+  tb.querySelectorAll('tr.br').forEach(tr => tr.classList.remove('br'));
+  const ri = tb.querySelector('[data-i="' + res.i + '"]');
+  const rj = tb.querySelector('[data-i="' + res.j + '"]');
+  if (ri) ri.classList.add('br');
+  if (rj && res.mode === 'lerp') rj.classList.add('br');   /* only a real span marks two rows */
+
+  save();
+}
+
+function syncInputs() {
+  const fl = FLUIDS[fluid], rows = fl.rows;
+  elSlider.max = rows.length - 1;
+  elSlider.value = tToSlider(rows, tempC);
+  elTemp.value = tidy(fromC(tempC, unit));
+  $('scaleLo').textContent = tidy(fromC(fl.softMin != null ? fl.softMin : rows[0][0], unit)) + ' ' + uSym(unit);
+  $('scaleHi').textContent = tidy(fromC(rows[rows.length - 1][0], unit)) + ' ' + uSym(unit);
+}
+
+function setFluid(name) {
+  if (!FLUIDS[name]) return;
+  fluid = name;
+  document.querySelectorAll('.fluids button').forEach(b =>
+    b.setAttribute('aria-selected', String(b.dataset.fluid === name)));
+  buildCells();
+  buildSheet();
+  syncInputs();
+  render();
+  padGrid();
+}
+
+/* ---------------- events ---------------- */
+document.querySelectorAll('.fluids button').forEach(b =>
+  b.addEventListener('click', () => setFluid(b.dataset.fluid)));
+
+document.querySelectorAll('.units button').forEach(b =>
+  b.addEventListener('click', () => {
+    unit = b.dataset.unit;
+    document.querySelectorAll('.units button').forEach(x =>
+      x.setAttribute('aria-pressed', String(x.dataset.unit === unit)));
+    syncInputs();
+    render();
+  }));
+
+elTemp.addEventListener('input', () => {
+  const v = parseFloat(elTemp.value);
+  if (!isFinite(v)) return;
+  tempC = toC(v, unit);
+  elSlider.value = tToSlider(FLUIDS[fluid].rows, tempC);
+  render();
+});
+elTemp.addEventListener('blur', () => { syncInputs(); });
+
+elSlider.addEventListener('input', () => {
+  tempC = sliderToT(FLUIDS[fluid].rows, parseFloat(elSlider.value));
+  elTemp.value = tidy(fromC(tempC, unit));
+  render();
+});
+
+let rt;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { padGrid(); render(); }, 120);
+});
+
+document.querySelector('.sheet').addEventListener('toggle', function () {
+  if (!this.open) return;
+  const hit = $('sheet').querySelector('tr.br');
+  if (hit) hit.scrollIntoView({block: 'center'});
+});
+
+/* ---------------- boot ---------------- */
+document.querySelectorAll('.units button').forEach(x =>
+  x.setAttribute('aria-pressed', String(x.dataset.unit === unit)));
+setFluid(fluid);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+</script>
+</body>
+</html>
