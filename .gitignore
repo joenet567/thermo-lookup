@@ -1,0 +1,8 @@
+# OS / editor files
+.claude/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
