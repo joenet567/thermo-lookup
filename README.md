@@ -44,10 +44,22 @@ so every row interval gets equal travel and the dense part of the table is easy 
 typed by hand, so it can be regenerated:
 
 ```bash
-python src/parse.py     # PDF -> tables.json   (needs pdfplumber)
-python src/verify.py    # cross-checks nu=mu/rho, alpha=k/rho.cp, Pr=nu/alpha per row
-python src/build.py     # body.html + app.js + tables.json -> water-air-1atm.html
+pip install pdfplumber                     # only parse.py needs it
+python src/parse.py path/to/Appendix-A.pdf # PDF -> src/tables.json
+python src/verify.py                       # cross-checks nu=mu/rho, alpha=k/rho.cp, Pr=nu/alpha per row
+python src/build.py                        # body.html + app.js + tables.json -> water-air-1atm.html
 ```
+
+The PDF is not in this repo. `parse.py` takes its path as the only argument and
+prints a usage message if it is missing. It reads fixed PDF page numbers (page 26
+for A-15, page 34 for A-22, pages 35-36 for A-23), so it expects the same edition
+of the Appendix as the one the tables were transcribed from. A different
+pagination needs those numbers changed in `parse.py`.
+
+`src/tables.json` is committed, so `verify.py` and `build.py` run without the PDF.
+`build.py` writes `water-air-1atm.html` in the repo root, and also
+`src/artifact.html` (the same page without the document wrapper, git-ignored).
+All three scripts can run from any directory.
 
 `verify.py` is the transcription check: the tables carry redundant columns, so a mangled
 digit breaks one of those identities. Current worst residuals are 0.17 % (air), 0.06 %

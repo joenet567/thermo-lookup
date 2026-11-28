@@ -4,7 +4,11 @@ _D = _os.path.dirname(_os.path.abspath(__file__))
 _p = lambda f: _os.path.join(_D, f)
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-PDF = r"C:\Users\tamna\Downloads\Appendix-A (1).pdf"
+if len(sys.argv) != 2:
+    sys.exit('usage: python src/parse.py <path-to-Appendix-A.pdf>\n'
+             'Writes tables.json next to this script. The PDF is Cengel, Appendix A '
+             '(Property Tables and Charts, SI Units); it is not included in this repo.')
+PDF = sys.argv[1]
 
 def norm(s):
     s = s.replace('\u2212', '-').replace('\u00d7', 'x').replace('\u2013','-')

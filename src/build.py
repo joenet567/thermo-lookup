@@ -47,7 +47,7 @@ standalone = (
 # move the <title> and <link>/<style> head bits before </head>
 head_end = standalone.find('<div class="wrap">')
 standalone = standalone[:head_end] + '</head>\n<body>\n' + standalone[head_end:]
-out = os.path.join(r'D:\3D Printing\Cycloidal drive\Cycloidal arm\thermo-lookup', 'water-air-1atm.html')
+out = os.path.join(os.path.dirname(_D), 'water-air-1atm.html')  # repo root
 io.open(out, 'w', encoding='utf-8').write(standalone)
 
 print('artifact.html  ', len(content), 'bytes')
