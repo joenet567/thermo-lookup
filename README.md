@@ -67,3 +67,9 @@ digit breaks one of those identities. Current worst residuals are 0.17 % (air), 
 
 Edit `src/body.html` (markup + CSS) or `src/app.js` (logic), then re-run `build.py`;
 editing `water-air-1atm.html` directly will be overwritten.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+The licence covers the code only. The property values are transcribed from Cengel, *Appendix A — Property Tables and Charts (SI Units)*, and remain subject to the source's own terms.
